@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Smart Contacts &amp; Voicemail</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left / Primary: Mobile Device Frame -->
+    <main class="device-stage" aria-label="Contacts and Voicemail Device">
+      <div class="iphone-frame">
+        <div class="iphone-bezel">
+          <!-- Status Bar & Dynamic Island -->
+          <header class="ios-statusbar">
+            <span class="status-time" id="statusTime">10:40</span>
+            <div class="dynamic-island" id="dynamicIsland" aria-live="polite">
+              <span class="island-dot" id="islandDot"></span>
+              <span class="island-label" id="islandLabel">Ready</span>
+            </div>
+            <div class="status-icons" aria-hidden="true">
+              <span class="signal-bars"><i></i><i></i><i></i><i></i></span>
+              <span class="battery-icon"><span class="battery-level"></span></span>
+            </div>
+          </header>
+
+          <!-- Screen Content -->
+          <div class="ios-screen">
+            <!-- Slide-Down Push Notification Banner -->
+            <div class="push-notif-banner hidden" id="pushNotificationBanner" role="status" aria-live="assertive">
+              <button type="button" class="push-notif-main" id="pushNotifTapBtn">
+                <span class="push-notif-icon" id="pushNotifIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="6.5" cy="12" r="3.2"></circle>
+                    <circle cx="17.5" cy="12" r="3.2"></circle>
+                    <line x1="6.5" y1="15.2" x2="17.5" y2="15.2"></line>
+                  </svg>
+                </span>
+                <span class="push-notif-body">
+                  <span class="push-notif-top-row">
+                    <span class="push-notif-app" id="pushNotifBadgeLabel">VOICEMAIL</span>
+                    <span class="push-notif-time">Now</span>
+                  </span>
+                  <span class="push-notif-title" id="pushNotifTitle">New Voicemail from Maya Lin • 00:08</span>
+                  <span class="push-notif-sub" id="pushNotifSub">Tap to open &amp; listen</span>
+                </span>
+              </button>
+              <button type="button" class="push-notif-close" id="pushNotifCloseBtn" aria-label="Dismiss notification">×</button>
+            </div>
+
+            <!-- Top Header Bar (Theme Switcher Only) -->
+            <div class="quota-strip">
+              <button type="button" class="theme-chip-btn" id="themeToggleBtn" aria-label="Switch Light or Dark theme" title="Switch Light / Dark theme">
+                <span id="themeToggleIcon" aria-hidden="true">☀️</span>
+                <span id="themeToggleLabel">Light</span>
+              </button>
+            </div>
+
+            <!-- Tab Views -->
+            <!-- 1. Contacts Tab (Primary Home Screen) -->
+            <section class="tab-view active" id="view-contacts" aria-label="Contacts">
+              <div class="tab-fixed-header">
+                <div class="ios-nav-header">
+                  <div class="nav-title-row">
+                    <h1>Contacts</h1>
+                    <button class="text-btn" id="addContactToggleBtn" type="button">+ New Contact</button>
+                  </div>
+                  <p class="nav-subtitle">Active numbers, conversation counts &amp; caller voicemails</p>
+                </div>
+
+                <div class="search-bar-wrap">
+                  <input type="search" id="contactSearchInput" class="ios-search-input" placeholder="Search name, phone, or label..." aria-label="Search contacts" />
+                </div>
+              </div>
+
+              <div class="tab-scroll-body">
+                <div class="contacts-list" id="contactsList" role="list"></div>
+
+                <div class="empty-state hidden" id="contactsEmpty">
+                  <h2>No Contacts Found</h2>
+                  <p>Add a new contact or clear your search filter.</p>
+                  <button class="ios-primary-btn" id="emptyAddContactBtn" type="button">Add Contact</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Recents Tab (Complete Call History) -->
+            <section class="tab-view" id="view-recents" aria-label="Recent Calls">
+              <div class="tab-fixed-header">
+                <div class="ios-nav-header">
+                  <div class="nav-title-row">
+                    <h1>Recents</h1>
+                    <button class="text-btn" id="clearHistoryBtn" type="button">Clear History</button>
+                  </div>
+                  <p class="nav-subtitle">Complete incoming, outgoing, voicemail &amp; blocked call history</p>
+                </div>
+
+                <div class="recents-filter-bar" id="recentsFilterBar" role="tablist" aria-label="Filter call history">
+                  <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All</button>
+                  <button type="button" class="filter-pill" data-filter="missed" role="tab" aria-selected="false">Missed</button>
+                  <button type="button" class="filter-pill" data-filter="voicemail" role="tab" aria-selected="false">Voicemails</button>
+                </div>
+              </div>
+
+              <div class="tab-scroll-body">
+                <div class="recents-list" id="recentsList" role="list"></div>
+
+                <div class="empty-state hidden" id="recentsEmpty">
+                  <div class="empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <polyline points="12 7 12 12 15.5 14"></polyline>
+                    </svg>
+                  </div>
+                  <h2 id="recentsEmptyTitle">No Call History Yet</h2>
+                  <p id="recentsEmptyDesc">Incoming, outgoing, missed, and voicemail calls will appear here.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Voicemails Tab -->
+            <section class="tab-view" id="view-voicemail" aria-label="Voicemail Inbox">
+              <div class="tab-fixed-header">
+                <div class="ios-nav-header">
+                  <div class="nav-title-row">
+                    <h1>Voicemails</h1>
+                    <button class="text-btn" id="clearReadBtn" type="button" title="Mark all messages as heard">Mark All Heard</button>
+                  </div>
+                  <p class="nav-subtitle" id="voicemailSubtitle">Press-1 gated recording • Max 10 messages • 2 per caller</p>
+                </div>
+
+                <div class="voicemail-quota-bar">
+                  <span class="quota-pill" id="mailboxQuotaPill" title="Total recorded voice messages">
+                    <span class="dot"></span>
+                    <span id="mailboxQuotaText">0 / 10 Recorded</span>
+                  </span>
+                  <span class="quota-pill secondary" id="activeCallerQuotaPill" title="Messages sent by selected caller">
+                    <span id="activeCallerQuotaText">Caller: 0 / 2</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="tab-scroll-body">
+                <div class="voicemail-list" id="voicemailList" role="list"></div>
+
+                <div class="empty-state" id="voicemailEmpty">
+                  <div class="empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="6" cy="12" r="4"></circle>
+                      <circle cx="18" cy="12" r="4"></circle>
+                      <line x1="6" y1="16" x2="18" y2="16"></line>
+                    </svg>
+                  </div>
+                  <h2>No Voicemails Yet</h2>
+                  <p>Simulate an unanswered call and press 1 during the prompt to leave a caller-only voice message.</p>
+                  <button class="ios-primary-btn" id="quickTriggerCallBtn" type="button">Simulate Missed Call</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. Favorites Tab -->
+            <section class="tab-view" id="view-favorites" aria-label="Favorite Voicemails">
+              <div class="tab-fixed-header">
+                <div class="ios-nav-header">
+                  <div class="nav-title-row">
+                    <h1>Favorites</h1>
+                  </div>
+                  <p class="nav-subtitle">Starred voicemails saved for quick playback</p>
+                </div>
+              </div>
+
+              <div class="tab-scroll-body">
+                <div class="voicemail-list" id="favoritesList" role="list"></div>
+
+                <div class="empty-state hidden" id="favoritesEmpty">
+                  <div class="empty-icon star-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                  </div>
+                  <h2>No Favorite Voicemails</h2>
+                  <p>Tap the star icon on any voicemail card to pin important voice notes here.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. Settings Tab -->
+            <section class="tab-view" id="view-settings" aria-label="Voicemail Settings">
+              <div class="tab-fixed-header">
+                <div class="ios-nav-header">
+                  <div class="nav-title-row">
+                    <h1>Settings</h1>
+                  </div>
+                  <p class="nav-subtitle">Theme, spam shield, alerts &amp; voicemail timing</p>
+                </div>
+              </div>
+
+              <div class="tab-scroll-body">
+                <div class="settings-groups">
+                <div class="settings-card">
+                  <label class="setting-row" for="themeSelect">
+                    <div>
+                      <span class="setting-title">Appearance Theme</span>
+                      <span class="setting-desc">Switch between White (Light) and Dark mode</span>
+                    </div>
+                    <select id="themeSelect" class="ios-select">
+                      <option value="light" selected>White (Light)</option>
+                      <option value="dark">Dark</option>
+                    </select>
+                  </label>
+
+                  <label class="setting-row toggle-row" for="autoBlockSpamToggle">
+                    <div>
+                      <span class="setting-title">Auto-Block Detected Spam</span>
+                      <span class="setting-desc">Reject suspicious patterns &amp; flagged spam automatically</span>
+                    </div>
+                    <input type="checkbox" id="autoBlockSpamToggle" class="ios-switch" checked />
+                  </label>
+                </div>
+
+                <!-- Section 1: Blocked Contacts (Full Block + Spam Auto-Block Log) -->
+                <div class="settings-card blocked-settings-card" id="settingsBlockedSection">
+                  <button type="button" class="blocked-accordion-btn" id="blockedSectionToggleBtn" aria-expanded="true" aria-controls="blockedSectionBody">
+                    <div>
+                      <span class="setting-title">Blocked Contacts</span>
+                      <span class="setting-desc">Full block (silently dropped) &amp; auto-blocked spam log</span>
+                    </div>
+                    <span class="blocked-accordion-meta">
+                      <span class="vm-badge-mini" id="blockedSectionCountPill">0</span>
+                      <span class="blocked-chevron" id="blockedSectionChevron" aria-hidden="true">▾</span>
+                    </span>
+                  </button>
+
+                  <div class="blocked-accordion-body" id="blockedSectionBody">
+                    <form class="add-contact-form inner-unwanted-form" id="addBlockedForm">
+                      <div class="form-section-title">Block a Number (Full Block)</div>
+                      <input type="text" id="blockedNameInput" placeholder="Label / Name (optional)" maxlength="32" />
+                      <div class="inline-input-row">
+                        <input type="tel" id="blockedPhoneInput" placeholder="Phone number (e.g. +1 555-0199)" maxlength="24" required />
+                        <button type="submit" class="ios-primary-btn compact-submit">Block</button>
+                      </div>
+                    </form>
+
+                    <div class="section-label-row">
+                      <span>Blocked Contacts</span>
+                      <span id="blockedContactsCountLabel">0 numbers</span>
+                    </div>
+                    <div class="contacts-list" id="blockedContactsList" role="list"></div>
+                    <div class="mini-empty hidden" id="blockedContactsEmpty">No numbers on your Blocked Contacts list.</div>
+
+                    <div class="section-label-row" style="margin-top: 12px;">
+                      <span>Blocked &amp; Spam Call Log</span>
+                      <span class="blocked-log-header-actions">
+                        <span id="blockedLogsCountLabel">0 events</span>
+                        <button class="text-btn inline-clear-btn" id="clearBlockedLogsBtn" type="button">Clear</button>
+                      </span>
+                    </div>
+                    <div class="recents-list" id="blockedLogsList" role="list"></div>
+                    <div class="mini-empty hidden" id="blockedLogsEmpty">No blocked or spam calls logged yet.</div>
+                  </div>
+                </div>
+
+                <!-- Section 2: Unwanted List (Busy Reject -> Missed Call) -->
+                <div class="settings-card blocked-settings-card" id="settingsUnwantedSection">
+                  <button type="button" class="blocked-accordion-btn" id="unwantedSectionToggleBtn" aria-expanded="true" aria-controls="unwantedSectionBody">
+                    <div>
+                      <span class="setting-title">Unwanted List</span>
+                      <span class="setting-desc">Soft reject ("User is busy") logged as Missed Call</span>
+                    </div>
+                    <span class="blocked-accordion-meta">
+                      <span class="vm-badge-mini" id="unwantedSectionCountPill">0</span>
+                      <span class="blocked-chevron" id="unwantedSectionChevron" aria-hidden="true">▾</span>
+                    </span>
+                  </button>
+
+                  <div class="blocked-accordion-body" id="unwantedSectionBody">
+                    <form class="add-contact-form inner-unwanted-form" id="addUnwantedForm">
+                      <div class="form-section-title">Add to Unwanted List</div>
+                      <input type="text" id="unwantedNameInput" placeholder="Label / Name (optional)" maxlength="32" />
+                      <div class="inline-input-row">
+                        <input type="tel" id="unwantedPhoneInput" placeholder="Phone number (e.g. +1 800-555-0199)" maxlength="24" required />
+                        <button type="submit" class="ios-primary-btn compact-submit">Add</button>
+                      </div>
+                    </form>
+
+                    <div class="section-label-row">
+                      <span>Unwanted Numbers</span>
+                      <span id="unwantedCountLabel">0 numbers</span>
+                    </div>
+                    <div class="contacts-list" id="unwantedList" role="list"></div>
+                    <div class="mini-empty hidden" id="unwantedEmpty">No numbers on your Unwanted List yet.</div>
+                  </div>
+                </div>
+
+                <div class="settings-card">
+                  <div class="setting-row">
+                    <div>
+                      <span class="setting-title">Device / Browser Alerts</span>
+                      <span class="setting-desc" id="notifStatusDesc">Enable OS push notifications for voicemails &amp; spam</span>
+                    </div>
+                    <button type="button" class="ios-secondary-btn compact-btn" id="enableNotifBtn">Enable</button>
+                  </div>
+
+                  <label class="setting-row" for="ringTimeoutSelect">
+                    <div>
+                      <span class="setting-title">Ring Before Prompt</span>
+                      <span class="setting-desc">Seconds before unanswered call plays Press 1 prompt</span>
+                    </div>
+                    <select id="ringTimeoutSelect" class="ios-select">
+                      <option value="5">5 sec</option>
+                      <option value="8" selected>8 sec</option>
+                      <option value="12">12 sec</option>
+                      <option value="15">15 sec</option>
+                    </select>
+                  </label>
+
+                  <label class="setting-row" for="maxRecordSelect">
+                    <div>
+                      <span class="setting-title">Max Message Length</span>
+                      <span class="setting-desc">Auto-saves when timer finishes</span>
+                    </div>
+                    <select id="maxRecordSelect" class="ios-select">
+                      <option value="20">20 sec</option>
+                      <option value="45" selected>45 sec</option>
+                      <option value="60">60 sec</option>
+                    </select>
+                  </label>
+
+                  <label class="setting-row" for="audioSourceSelect">
+                    <div>
+                      <span class="setting-title">Caller Audio Source</span>
+                      <span class="setting-desc">Real mic or synthetic caller voice fallback</span>
+                    </div>
+                    <select id="audioSourceSelect" class="ios-select">
+                      <option value="auto" selected>Auto (Mic + Fallback)</option>
+                      <option value="mic">Microphone Only</option>
+                      <option value="simulated">Simulated Voice</option>
+                    </select>
+                  </label>
+
+                  <label class="setting-row toggle-row" for="speakGreetingToggle">
+                    <div>
+                      <span class="setting-title">Spoken Greeting Prompt</span>
+                      <span class="setting-desc">Speak Press 1 prompt on unanswered calls</span>
+                    </div>
+                    <input type="checkbox" id="speakGreetingToggle" class="ios-switch" checked />
+                  </label>
+                </div>
+
+                <div class="settings-card">
+                  <label class="setting-block" for="greetingInput">
+                    <span class="setting-title">Voicemail Greeting Prompt</span>
+                    <textarea id="greetingInput" rows="3" maxlength="220">The person you are calling is unavailable. If you would like to leave a message, press 1.</textarea>
+                  </label>
+                </div>
+
+                <div class="settings-card danger-card">
+                  <button type="button" class="danger-btn" id="resetAllDataBtn">Reset All Voicemails, Logs &amp; Quotas</button>
+                </div>
+              </div>
+              </div>
+            </section>
+
+            <!-- Bottom Tab Bar (5 Tabs: Contacts, Recents, Voicemails, Favorites, Settings) -->
+            <nav class="ios-tabbar" aria-label="Phone App Tabs">
+              <button class="tab-btn active" data-tab="contacts" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M4 20c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"></path>
+                </svg>
+                <span>Contacts</span>
+              </button>
+              <button class="tab-btn" data-tab="recents" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+                <span>Recents</span>
+              </button>
+              <button class="tab-btn" data-tab="voicemail" type="button">
+                <span class="tab-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <circle cx="6.5" cy="12" r="3.5"></circle>
+                    <circle cx="17.5" cy="12" r="3.5"></circle>
+                    <line x1="6.5" y1="15.5" x2="17.5" y2="15.5"></line>
+                  </svg>
+                  <span class="tab-badge hidden" id="unreadBadge">0</span>
+                </span>
+                <span>Voicemails</span>
+              </button>
+              <button class="tab-btn" data-tab="favorites" type="button">
+                <span class="tab-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <span class="tab-badge star-badge hidden" id="favoritesBadge">0</span>
+                </span>
+                <span>Favorites</span>
+              </button>
+              <button class="tab-btn" data-tab="settings" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>Settings</span>
+              </button>
+            </nav>
+
+            <!-- Contact Profile Sheet -->
+            <div class="sheet-overlay hidden" id="contactDetailSheet" role="dialog" aria-modal="true" aria-label="Contact Profile">
+              <div class="sheet-panel">
+                <div class="sheet-header">
+                  <button type="button" class="text-btn" id="closeContactDetailBtn">← Contacts</button>
+                  <button type="button" class="call-chip-btn" id="contactDetailCallBtn">📞 Call</button>
+                </div>
+                <div class="contact-hero">
+                  <div class="avatar-md" id="contactDetailAvatar">ML</div>
+                  <div class="contact-title-line">
+                    <h2 id="contactDetailName">Maya Lin</h2>
+                    <span class="label-pill" id="contactDetailLabelBadge">Work</span>
+                  </div>
+                  <p id="contactDetailPhone">+1 (415) 555-0142</p>
+                  <p class="contact-email-line hidden" id="contactDetailEmail"></p>
+                  <p class="contact-notes-line hidden" id="contactDetailNotes"></p>
+                  <div class="profile-badges-row">
+                    <span class="active-badge" id="contactDetailActiveBadge">First-time caller</span>
+                    <span class="quota-tag" id="contactDetailCountBadge">0 voicemails</span>
+                    <span class="hidden" id="contactDetailStatusBadge"></span>
+                  </div>
+                  <div class="profile-stats-line" id="contactDetailStats">0 answered • 0 missed • 0/2 sent</div>
+                  <div class="profile-actions-row">
+                    <button type="button" class="profile-action-btn" id="contactDetailEditBtn">✏️ Edit</button>
+                    <button type="button" class="profile-action-btn warn" id="contactDetailUnwantedBtn">🔕 Unwanted</button>
+                    <button type="button" class="profile-action-btn danger" id="contactDetailBlockBtn">🚫 Block</button>
+                    <button type="button" class="profile-action-btn danger" id="contactDetailDeleteBtn">🗑️ Delete</button>
+                  </div>
+                </div>
+                <div class="voicemail-list sheet-scroll" id="contactDetailList" role="list"></div>
+                <div class="empty-state hidden" id="contactDetailEmpty">
+                  <h2>No Voice Notes</h2>
+                  <p>This contact hasn't left any voice notes yet.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add / Edit Contact Modal -->
+            <div class="modal-overlay hidden" id="contactFormModal" role="dialog" aria-modal="true" aria-label="Contact Form">
+              <div class="export-sheet">
+                <div class="export-header">
+                  <div>
+                    <h3 id="contactFormTitle">New Contact</h3>
+                    <p class="export-meta">Saved locally to Contacts &amp; Voicemail</p>
+                  </div>
+                  <button type="button" class="icon-close-btn" id="contactFormCancelBtn" aria-label="Close contact form">×</button>
+                </div>
+                <form class="contact-modal-form" id="contactModalForm">
+                  <input type="text" id="contactFormName" placeholder="Full Name *" maxlength="40" required />
+                  <input type="tel" id="contactFormPhone" placeholder="Phone Number * (e.g. +1 555-0199)" maxlength="24" required />
+                  <input type="email" id="contactFormEmail" placeholder="Email (optional)" maxlength="60" />
+                  <label class="modal-field-row" for="contactFormLabel">
+                    <span>Label</span>
+                    <select id="contactFormLabel" class="ios-select">
+                      <option value="Personal">Personal</option>
+                      <option value="Work">Work</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </label>
+                  <textarea id="contactFormNotes" rows="2" placeholder="Notes (optional)" maxlength="160"></textarea>
+                  <div class="form-actions">
+                    <button type="button" class="ios-secondary-btn" id="contactFormBackBtn">Cancel</button>
+                    <button type="submit" class="ios-primary-btn" id="contactFormSubmitBtn">Save Contact</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Confirm Delete Contact Modal -->
+            <div class="modal-overlay hidden" id="confirmDeleteModal" role="dialog" aria-modal="true" aria-label="Confirm Delete Contact">
+              <div class="export-sheet">
+                <div class="export-header">
+                  <div>
+                    <h3>Delete Contact?</h3>
+                    <p class="export-meta" id="confirmDeleteText">Remove this contact? Existing voicemails will be preserved safely.</p>
+                  </div>
+                </div>
+                <div class="form-actions" style="margin-top: 12px;">
+                  <button type="button" class="ios-secondary-btn" id="cancelDeleteBtn">Cancel</button>
+                  <button type="button" class="ios-primary-btn danger-fill" id="confirmDeleteBtn">Delete Contact</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Confirm Clear Call History Modal -->
+            <div class="modal-overlay hidden" id="confirmClearHistoryModal" role="dialog" aria-modal="true" aria-label="Confirm Clear Call History">
+              <div class="export-sheet">
+                <div class="export-header">
+                  <div>
+                    <h3>Clear Call History?</h3>
+                    <p class="export-meta">Remove all entries from your Recents log? Saved contacts and recorded voicemails will stay intact.</p>
+                  </div>
+                </div>
+                <div class="form-actions" style="margin-top: 12px;">
+                  <button type="button" class="ios-secondary-btn" id="cancelClearHistoryBtn">Cancel</button>
+                  <button type="button" class="ios-primary-btn danger-fill" id="confirmClearHistoryBtn">Clear History</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Export / Move Voicemail Modal -->
+            <div class="modal-overlay hidden" id="exportModalOverlay" role="dialog" aria-modal="true" aria-label="Move or Save Voicemail">
+              <div class="export-sheet">
+                <div class="export-header">
+                  <div>
+                    <h3>Move / Save To</h3>
+                    <p class="export-meta" id="exportMetaSummary">Maya Lin • 00:08</p>
+                  </div>
+                  <button type="button" class="icon-close-btn" id="closeExportModalBtn" aria-label="Close export modal">×</button>
+                </div>
+
+                <div class="export-options">
+                  <button type="button" class="export-option-btn" id="exportFilesBtn">
+                    <span class="export-opt-icon files">📁</span>
+                    <span class="export-opt-text">
+                      <strong>Save to Files</strong>
+                      <span>Download audio file directly to device storage</span>
+                    </span>
+                    <span class="export-arrow">›</span>
+                  </button>
+
+                  <button type="button" class="export-option-btn" id="exportDriveBtn">
+                    <span class="export-opt-icon drive">☁️</span>
+                    <span class="export-opt-text">
+                      <strong>Move to Google Drive</strong>
+                      <span>Share to Drive on mobile or download &amp; open Drive on desktop</span>
+                    </span>
+                    <span class="export-arrow">›</span>
+                  </button>
+
+                  <button type="button" class="export-option-btn" id="exportRecorderBtn">
+                    <span class="export-opt-icon recorder">🎙️</span>
+                    <span class="export-opt-text">
+                      <strong>Open in Default Recorder / Audio App</strong>
+                      <span>Send via Android Share Sheet or open downloaded audio</span>
+                    </span>
+                    <span class="export-arrow">›</span>
+                  </button>
+                </div>
+
+                <div class="export-helper-tip hidden" id="exportHelperTip"></div>
+              </div>
+            </div>
+
+            <!-- OVERLAY 1: Incoming Call Screen -->
+            <div class="call-overlay hidden" id="incomingCallOverlay" role="dialog" aria-modal="true" aria-label="Incoming Call">
+              <div class="call-overlay-bg"></div>
+              <div class="call-header">
+                <div class="caller-avatar-lg" id="incomingAvatar">ML</div>
+                <p class="call-state-label" id="incomingCallSubtitle">Incoming Call...</p>
+                <h2 class="call-caller-name" id="incomingCallerName">Maya Lin</h2>
+                <p class="call-caller-number" id="incomingCallerNumber">+1 (415) 555-0142</p>
+                <div class="incoming-active-pill" id="incomingActiveBadge">First-time caller</div>
+                <div class="ring-countdown-pill" id="ringCountdownPill">
+                  <span class="pulse-ring"></span>
+                  <span>Unanswered -> Voicemail in <strong id="ringCountdownSec">8</strong>s</span>
+                </div>
+              </div>
+
+              <div class="call-mid-actions">
+                <button class="call-mini-btn" id="skipToVoicemailBtn" type="button" title="Skip ring countdown and go to Press 1 prompt">
+                  <span class="mini-icon">⏭</span>
+                  <span>Let Ring Out</span>
+                </button>
+              </div>
+
+              <div class="call-bottom-actions">
+                <div class="call-action-col">
+                  <button class="call-circle-btn decline" id="declineCallBtn" type="button" aria-label="Decline call to voicemail">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.68-1.36-2.66-1.85a.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+                    </svg>
+                  </button>
+                  <span>Decline</span>
+                </div>
+                <div class="call-action-col">
+                  <button class="call-circle-btn accept" id="acceptCallBtn" type="button" aria-label="Accept incoming call">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
+                    </svg>
+                  </button>
+                  <span>Accept</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY 2: Active Answered Call -->
+            <div class="call-overlay hidden" id="activeCallOverlay" role="dialog" aria-modal="true" aria-label="Active Call">
+              <div class="call-overlay-bg active-call-bg"></div>
+              <div class="call-header">
+                <div class="caller-avatar-lg" id="activeCallAvatar">ML</div>
+                <p class="call-state-label connected">Connected</p>
+                <h2 class="call-caller-name" id="activeCallName">Maya Lin</h2>
+                <p class="call-timer" id="activeCallTimer">00:00</p>
+              </div>
+              <div class="call-bottom-actions single">
+                <div class="call-action-col">
+                  <button class="call-circle-btn decline" id="endActiveCallBtn" type="button" aria-label="End call">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.68-1.36-2.66-1.85a.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+                    </svg>
+                  </button>
+                  <span>End Call</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY 2B: Outgoing Call Screen -->
+            <div class="call-overlay hidden" id="outgoingCallOverlay" role="dialog" aria-modal="true" aria-label="Outgoing Call">
+              <div class="call-overlay-bg active-call-bg"></div>
+              <div class="call-header">
+                <div class="caller-avatar-lg" id="outgoingAvatar">ML</div>
+                <p class="call-state-label connected" id="outgoingCallStatus">Calling...</p>
+                <h2 class="call-caller-name" id="outgoingCallerName">Maya Lin</h2>
+                <p class="call-caller-number" id="outgoingCallerNumber">+1 (415) 555-0142</p>
+                <p class="call-timer" id="outgoingCallTimer">00:00</p>
+              </div>
+              <div class="call-bottom-actions single">
+                <div class="call-action-col">
+                  <button class="call-circle-btn decline" id="endOutgoingCallBtn" type="button" aria-label="End outgoing call">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.68-1.36-2.66-1.85a.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+                    </svg>
+                  </button>
+                  <span>End Call</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY 3: Interactive "Press 1" Voicemail Prompt Screen -->
+            <div class="call-overlay hidden" id="voicemailPromptOverlay" role="dialog" aria-modal="true" aria-label="Voicemail Prompt">
+              <div class="call-overlay-bg prompt-bg"></div>
+              <div class="call-header compact">
+                <div class="vm-status-badge prompt-badge">
+                  <span class="rec-dot prompt-dot"></span>
+                  <span id="promptAttemptLabel">Prompt Attempt 1 / 3</span>
+                </div>
+                <h2 class="call-caller-name" id="promptCallerName">Maya Lin</h2>
+                <p class="call-caller-number" id="promptCallerNumber">+1 (415) 555-0142</p>
+                <p class="vm-greeting-bubble prompt-bubble" id="promptGreetingText">
+                  "The person you are calling is unavailable. If you would like to leave a message, press 1."
+                </p>
+                <div class="prompt-timer-card">
+                  <div class="prompt-timer-row">
+                    <span>Press <strong>1</strong> to leave a message</span>
+                    <span class="prompt-countdown-badge" id="promptCountdownText">10s (30s total)</span>
+                  </div>
+                  <div class="prompt-progress-track">
+                    <div class="prompt-progress-fill" id="promptProgressBar" style="width: 100%"></div>
+                  </div>
+                </div>
+                <div class="overlay-quota-pills">
+                  <span class="overlay-quota-pill" id="promptMailboxQuotaText">0 / 10 Recorded</span>
+                  <span class="overlay-quota-pill" id="promptCallerQuotaText">Caller: 0 / 2</span>
+                </div>
+              </div>
+
+              <div class="dtmf-keypad" id="inCallKeypad" aria-label="In-call keypad">
+                <button type="button" class="dtmf-key primary-key" data-digit="1" id="pressOneKeyBtn">
+                  <span class="dtmf-num">1</span>
+                  <span class="dtmf-sub">VOICEMAIL</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="2">
+                  <span class="dtmf-num">2</span>
+                  <span class="dtmf-sub">ABC</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="3">
+                  <span class="dtmf-num">3</span>
+                  <span class="dtmf-sub">DEF</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="4">
+                  <span class="dtmf-num">4</span>
+                  <span class="dtmf-sub">GHI</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="5">
+                  <span class="dtmf-num">5</span>
+                  <span class="dtmf-sub">JKL</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="6">
+                  <span class="dtmf-num">6</span>
+                  <span class="dtmf-sub">MNO</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="7">
+                  <span class="dtmf-num">7</span>
+                  <span class="dtmf-sub">PQRS</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="8">
+                  <span class="dtmf-num">8</span>
+                  <span class="dtmf-sub">TUV</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="9">
+                  <span class="dtmf-num">9</span>
+                  <span class="dtmf-sub">WXYZ</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="*">
+                  <span class="dtmf-num">*</span>
+                  <span class="dtmf-sub"></span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="0">
+                  <span class="dtmf-num">0</span>
+                  <span class="dtmf-sub">+</span>
+                </button>
+                <button type="button" class="dtmf-key" data-digit="#">
+                  <span class="dtmf-num">#</span>
+                  <span class="dtmf-sub"></span>
+                </button>
+              </div>
+
+              <div class="call-bottom-actions single">
+                <div class="call-action-col">
+                  <button class="call-circle-btn decline sm" id="cancelPromptCallBtn" type="button" aria-label="Hang up without leaving a message">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.68-1.36-2.66-1.85a.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+                    </svg>
+                  </button>
+                  <span>Hang Up</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY 4: Caller-Only Voicemail Recording Screen -->
+            <div class="call-overlay hidden" id="voicemailRecordOverlay" role="dialog" aria-modal="true" aria-label="Voicemail Recording">
+              <div class="call-overlay-bg voicemail-bg"></div>
+              <div class="call-header">
+                <div class="vm-status-badge" id="vmStatusBadge">
+                  <span class="rec-dot" id="vmRecDot"></span>
+                  <span id="vmStatusText">Beep Tone...</span>
+                </div>
+                <h2 class="call-caller-name" id="vmCallerName">Maya Lin</h2>
+                <p class="call-caller-number" id="vmCallerNumber">+1 (415) 555-0142</p>
+                <p class="vm-greeting-bubble" id="vmGreetingBubble">
+                  "Tone playing... Speak after the beep to leave your message."
+                </p>
+                <div class="overlay-quota-pills">
+                  <span class="overlay-quota-pill" id="recordMailboxQuotaText">0 / 10 Recorded</span>
+                  <span class="overlay-quota-pill" id="recordCallerQuotaText">Caller: 0 / 2</span>
+                </div>
+              </div>
+
+              <div class="vm-visualizer-box">
+                <div class="vm-timer" id="vmRecordTimer">00:00 / 00:45</div>
+                <canvas id="liveWaveformCanvas" width="290" height="72" aria-label="Live audio waveform"></canvas>
+                <p class="vm-source-tag" id="vmSourceTag">Audio source: Detecting...</p>
+                <p class="vm-transcript-live" id="vmTranscriptLive"></p>
+              </div>
+
+              <div class="call-bottom-actions single">
+                <div class="call-action-col" id="vmStopBtnCol">
+                  <button class="call-circle-btn decline" id="stopRecordingBtn" type="button" aria-label="Finish and save voice message">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="6" width="12" height="12" rx="2.5"></rect>
+                    </svg>
+                  </button>
+                  <span id="vmStopBtnLabel">Hang Up &amp; Save</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY 5: Blocked / Quota Reached Screen -->
+            <div class="call-overlay hidden" id="quotaBlockedOverlay" role="dialog" aria-modal="true" aria-label="Voicemail Limit Reached">
+              <div class="call-overlay-bg blocked-bg"></div>
+              <div class="call-header">
+                <div class="blocked-icon" aria-hidden="true">!</div>
+                <p class="call-state-label blocked-label">Cannot Leave Voice Message</p>
+                <h2 class="call-caller-name" id="blockedTitle">Message Limit Reached</h2>
+                <p class="vm-greeting-bubble blocked-msg" id="blockedReasonText">
+                  This caller has already sent 2 of 2 allowed messages.
+                </p>
+              </div>
+              <div class="call-bottom-actions single">
+                <div class="call-action-col">
+                  <button class="ios-primary-btn wide" id="dismissBlockedBtn" type="button">Return to App</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY 6: Busy Announcement Screen (For Unwanted List Soft Reject) -->
+            <div class="call-overlay hidden" id="busyCallOverlay" role="dialog" aria-modal="true" aria-label="User Busy Announcement">
+              <div class="call-overlay-bg blocked-bg"></div>
+              <div class="call-header">
+                <div class="caller-avatar-lg" id="busyAvatar">ML</div>
+                <p class="call-state-label blocked-label">Line Busy</p>
+                <h2 class="call-caller-name" id="busyCallerName">Maya Lin</h2>
+                <p class="call-caller-number" id="busyCallerNumber">+1 (415) 555-0142</p>
+                <p class="vm-greeting-bubble" id="busyAnnouncementText">
+                  "The user is busy on another call."
+                </p>
+              </div>
+              <div class="call-bottom-actions single">
+                <div class="call-action-col">
+                  <button class="ios-primary-btn wide" id="dismissBusyBtn" type="button">End</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toast Banner -->
+            <div class="ios-toast hidden" id="iosToast" role="status" aria-live="polite"></div>
+
+            <!-- Home Indicator -->
+            <div class="home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Companion Panel: Caller Simulator & Live Limits -->
+    <aside class="simulator-panel" aria-label="Call Simulator and Quota Controls">
+      <div class="panel-card">
+        <div class="panel-badge">CALLER SIMULATOR</div>
+        <h2>Test Calls, Spam &amp; Voicemail</h2>
+        <p class="panel-desc">
+          Simulate normal contacts, repeat active callers, spam patterns, or unwanted numbers. Unanswered normal calls play the 3-attempt <strong>Press 1</strong> prompt before recording.
+        </p>
+
+        <div class="rule-cards">
+          <div class="rule-card">
+            <span class="rule-num" id="simTotalRecorded">0 / 10</span>
+            <span class="rule-label">Total Messages Recorded</span>
+            <div class="progress-track"><div class="progress-fill" id="simTotalProgress" style="width: 0%"></div></div>
+          </div>
+          <div class="rule-card">
+            <span class="rule-num" id="simCallerSent">0 / 2</span>
+            <span class="rule-label">Sent by Selected Caller</span>
+            <div class="progress-track"><div class="progress-fill accent" id="simCallerProgress" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <label class="field-label" for="simCallerSelect">Select Saved Contact</label>
+          <select id="simCallerSelect" class="sim-select"></select>
+
+          <div class="sim-btn-stack">
+            <button type="button" class="sim-primary-btn" id="simTriggerCallBtn">
+              📞 Trigger Incoming Call
+            </button>
+            <button type="button" class="sim-secondary-btn" id="simInstantMissedBtn" title="Simulate caller reaching the Press 1 voicemail prompt immediately">
+              🎙️ Instant Missed Call → Press 1 Prompt
+            </button>
+            <div class="sim-two-col">
+              <button type="button" class="sim-ghost-btn" id="simOutgoingCallBtn" title="Simulate placing an outgoing call to the selected contact">
+                📲 Outgoing Call
+              </button>
+              <button type="button" class="sim-ghost-btn" id="simLogAnsweredBtn" title="Log a completed conversation for the selected contact">
+                💬 +1 Active Call
+              </button>
+            </div>
+            <button type="button" class="sim-ghost-btn danger" id="simTestSpamBtn" title="Simulate a spam call from +1 (800) 555-9999">
+              🛡️ Test Spam Call (Auto-Block)
+            </button>
+          </div>
+
+          <div class="sim-custom-row">
+            <input type="tel" id="simCustomPhoneInput" class="sim-custom-input" placeholder="Test any number (e.g. +1 800-555-9999)" maxlength="24" />
+            <button type="button" class="sim-ghost-btn" id="simCallCustomBtn">Call #</button>
+          </div>
+
+          <div class="sim-inline-actions">
+            <button type="button" class="sim-ghost-btn" id="simResetCallerBtn">Reset Selected Caller (0/2)</button>
+            <button type="button" class="sim-ghost-btn danger" id="simResetAllBtn">Reset All (0/10)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card info-card">
+        <h3>Smart Protection &amp; Rules</h3>
+        <ul class="rules-list">
+          <li><strong>Contacts-First &amp; Active Numbers:</strong> Tracks conversation counts per phone number (<code>Active • N conversations</code>) and full Contact CRUD.</li>
+          <li><strong>Auto-Spam &amp; Unwanted Blocking:</strong> Automatically rejects numbers on your Unwanted List and auto-blocks suspicious spam patterns before ringing.</li>
+          <li><strong>3-Prompt "Press 1" Gate:</strong> Unanswered calls repeat the prompt at 0s, 10s, and 20s; press <strong>1</strong> to record caller-only audio (max 2/user, 10 total).</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script defer src="storage.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

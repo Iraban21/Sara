@@ -1,0 +1,31 @@
+{
+  "name": "Visual Voicemail — Auto-Prompt & Recorder",
+  "short_name": "Voicemail",
+  "description": "Interactive voicemail app with 3-attempt Press 1 prompt gate, caller-only voice recording, 2 messages per caller, and 10 total capacity.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
